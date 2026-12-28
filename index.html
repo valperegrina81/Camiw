@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="Camiw">
+<meta name="theme-color" content="#faf4ef">
+<title>Camiw</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Lora:wght@500&display=swap">
+<style>
+  :root {
+    --fondo: #faf4ef; --tarjeta: #ffffff; --arena: #f1e3d9; --linea: #ecdccf;
+    --tinta: #3a1a18; --suave: #7d5c55; --vino: #4c2121; --crema: #fbeee4; --durazno: #e3a787;
+    --acento: #a9522c; --oliva: #6a5c28;
+    --titulos: Lora, Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--fondo); color: var(--tinta); -webkit-tap-highlight-color: transparent;
+    font: 16px/1.4 Figtree, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 440px; margin: 0 auto; padding: calc(26px + env(safe-area-inset-top)) 20px calc(112px + env(safe-area-inset-bottom)); }
+  h1, h2, legend { font-family: var(--titulos); font-weight: 500; margin: 0; }
+  h1 { font-size: 30px; line-height: 1.15; }
+  h2, legend { font-size: 18px; }
+  [hidden] { display: none !important; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; padding: 0; background: none; }
+  :focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; min-height: 58px; margin-bottom: 20px; }
+  #hoy { font-size: 14px; color: var(--suave); margin-bottom: 2px; }
+  #estado { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #5d5526; padding-bottom: 6px; white-space: nowrap; }
+  #estado::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #7a6d33; }
+  .selector { position: relative; }
+  .selector select { height: 44px; padding: 0 36px 0 18px; border: 0; border-radius: 22px; background: var(--arena); font-weight: 500; -webkit-appearance: none; appearance: none; }
+  .selector::after { content: ""; position: absolute; right: 18px; top: 16px; width: 7px; height: 7px; border: solid var(--vino); border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); pointer-events: none; }
+  .conexion { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; font-size: 14px; color: var(--suave); }
+  .conexion button { flex: none; height: 44px; padding: 0 18px; border-radius: 22px; background: var(--arena); color: var(--tinta); font-weight: 500; }
+
+  .resumen { position: relative; overflow: hidden; border-radius: 26px; background: var(--vino); color: var(--crema); padding: 20px 22px; margin-bottom: 24px; }
+  .resumen svg { position: absolute; right: -44px; top: -26px; }
+  .resumen p { position: relative; margin: 0; font-size: 15px; color: #e8c4b0; }
+  .resumen strong { position: relative; display: block; margin: 4px 0; font: 500 46px/1.15 var(--titulos); font-variant-numeric: lining-nums; }
+  .resumen button { position: relative; height: 44px; margin-top: 8px; padding: 0 20px; border-radius: 22px; background: var(--crema); color: var(--vino); font-weight: 600; }
+  .resumen :focus-visible { outline-color: var(--durazno); }
+
+  .campo { border: 0; padding: 0; margin: 0 0 24px; min-width: 0; }
+  .fecha { border-radius: 24px; background: var(--arena); padding: 8px 14px 16px; }
+  .fila { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; }
+  .otra { position: relative; min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 500; color: #6b3a30; border-radius: 22px; }
+  .otra.activa { background: var(--oliva); color: #fff; padding: 0 16px; }
+  .otra input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; -webkit-appearance: none; appearance: none; }
+  .otra:focus-within { outline: 3px solid var(--acento); outline-offset: 2px; }
+  .dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .dias button { font-size: 13px; color: var(--suave); border-radius: 20px; }
+  .dias span { display: flex; align-items: center; justify-content: center; max-width: 42px; height: 46px; margin: 4px auto 0; border-radius: 21px; background: #fffaf6; color: var(--tinta); font-size: 16px; font-weight: 500; }
+  .dias [aria-pressed=true] span { background: var(--oliva); color: #fff; }
+
+  legend { padding: 0 4px; margin-bottom: 10px; }
+  .estudios { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .estudios label { position: relative; }
+  .estudios input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .estudios span { display: flex; align-items: center; justify-content: center; min-height: 54px; padding: 8px; text-align: center; font-weight: 500; background: var(--tarjeta); border-radius: 18px; box-shadow: inset 0 0 0 1px var(--linea); }
+  .estudios input:checked + span { background: var(--oliva); color: #fff; box-shadow: none; }
+  .estudios input:focus-visible + span { outline: 3px solid var(--acento); outline-offset: 2px; }
+
+  .contador { display: flex; align-items: center; gap: 6px; }
+  .contador button { width: 48px; height: 48px; border-radius: 50%; background: var(--arena); font-size: 22px; }
+  .contador input { width: 66px; height: 48px; padding: 0; border: 0; border-radius: 14px; background: none; text-align: center; font: 500 28px var(--titulos); font-variant-numeric: lining-nums; -moz-appearance: textfield; }
+  .contador input::placeholder { color: #a98a80; }
+  .contador input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  .principal { width: 100%; height: 54px; border-radius: 27px; background: var(--acento); color: #fff; font-weight: 600; }
+  .principal:disabled { background: #ead6c9; color: #7b574d; cursor: default; }
+  .secundario { width: 100%; min-height: 48px; margin-top: 8px; font-weight: 500; }
+  #aviso { position: fixed; z-index: 2; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 40px); padding: 12px 20px; border-radius: 22px; background: var(--oliva); color: #fff; font-weight: 500; text-align: center; pointer-events: none; }
+  #aviso:empty { padding: 0; }
+
+  details { background: var(--tarjeta); border-radius: 24px; box-shadow: inset 0 0 0 1px var(--linea); padding: 0 18px; margin-bottom: 14px; }
+  summary { display: flex; align-items: center; gap: 12px; min-height: 54px; cursor: pointer; list-style: none; font: 500 18px var(--titulos); font-variant-numeric: lining-nums; border-radius: 20px; }
+  summary::-webkit-details-marker { display: none; }
+  summary h2 { flex: 1; }
+  summary::after { content: ""; width: 7px; height: 7px; margin: -4px 4px 0 0; border: solid var(--suave); border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); }
+  details[open] summary::after { margin-top: 4px; transform: rotate(225deg); }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 0; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-size: 14px; font-weight: 400; color: var(--suave); padding-bottom: 6px; }
+  tbody td { height: 44px; border-top: 1px solid var(--arena); }
+  td:nth-child(3) { font-weight: 500; }
+  .col-borrar { width: 36px; }
+  td.col-borrar button { width: 44px; height: 44px; margin-right: -14px; color: var(--suave); font-size: 19px; }
+  .vacio { color: var(--suave); padding: 24px 0; text-align: center; }
+
+  dialog { width: min(400px, calc(100% - 32px)); border: 0; border-radius: 28px; padding: 24px 22px 14px; background: var(--fondo); color: var(--tinta); }
+  dialog::backdrop { background: rgb(58 26 24 / .6); }
+  dialog p { margin: 10px 0 16px; }
+  dialog label { display: block; font-weight: 500; margin-bottom: 8px; }
+  dialog input { width: 100%; height: 52px; padding: 0 16px; background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 18px; }
+  #error-conexion { min-height: 22px; color: #a3180c; font-weight: 500; margin: 10px 0; }
+
+  nav { position: fixed; z-index: 1; left: 0; right: 0; bottom: 0; padding: 14px 20px calc(18px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--fondo) 45%); pointer-events: none; }
+  nav div { max-width: 400px; height: 62px; margin: 0 auto; padding: 6px; border-radius: 31px; background: var(--vino); display: grid; grid-template-columns: 1fr 1fr; pointer-events: auto; }
+  nav button { border-radius: 25px; color: #e8c4b0; font-weight: 500; }
+  nav button[aria-current=page] { background: var(--crema); color: var(--vino); }
+  nav :focus-visible { outline-color: var(--durazno); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><div id="hoy"></div><h1 id="titulo">Registrar clase</h1></div>
+    <span id="estado" role="status"></span>
+    <div class="selector" id="selector" hidden><select id="mes" aria-label="Mes"></select></div>
+  </header>
+  <div class="conexion" id="conexion" hidden><span id="mensaje-conexion" role="status"></span><button type="button" id="boton-conexion"></button></div>
+
+  <form id="vista-registrar">
+    <div class="resumen">
+      <svg aria-hidden="true" width="190" height="190" fill="none" stroke="#b98a72" stroke-opacity=".45"><circle cx="95" cy="95" r="94"/><circle cx="95" cy="95" r="66"/><circle cx="95" cy="95" r="38" fill="#e3a787" stroke="none"/></svg>
+      <p>Pago de esta clase</p>
+      <strong id="pago">$0</strong>
+      <p id="detalle"></p>
+    </div>
+    <div class="campo fecha">
+      <div class="fila">
+        <h2>Fecha</h2>
+        <label class="otra" id="otra"><span id="texto-otra">Otra fecha</span><input type="date" id="fecha" aria-label="Otra fecha" required></label>
+      </div>
+      <div class="dias" id="dias"></div>
+    </div>
+    <fieldset class="campo">
+      <legend>Estudio</legend>
+      <div class="estudios" id="estudios"></div>
+    </fieldset>
+    <div class="campo fila">
+      <h2><label for="personas">Personas</label></h2>
+      <div class="contador">
+        <button type="button" id="menos" aria-label="Quitar una persona">−</button>
+        <input type="number" id="personas" inputmode="numeric" min="1" max="999" step="1" placeholder="0" required>
+        <button type="button" id="mas" aria-label="Agregar una persona">+</button>
+      </div>
+    </div>
+    <button class="principal" id="guardar" disabled>Guardar clase</button>
+  </form>
+
+  <section id="vista-pagos" hidden>
+    <div class="resumen">
+      <svg aria-hidden="true" width="190" height="190" fill="none" stroke="#b98a72" stroke-opacity=".45"><circle cx="95" cy="95" r="94"/><circle cx="95" cy="95" r="66"/><circle cx="95" cy="95" r="38" fill="#e3a787" stroke="none"/></svg>
+      <p id="cuantas"></p>
+      <strong id="total-mes"></strong>
+      <button type="button" id="excel">Descargar Excel</button>
+    </div>
+    <div id="tablas"></div>
+  </section>
+</main>
+<div id="aviso" role="status"></div>
+
+<dialog id="dialogo" aria-labelledby="titulo-dialogo">
+  <form id="form-conexion">
+    <h2 id="titulo-dialogo">Conectar Google Sheets</h2>
+    <p>Pega el enlace de la aplicación web que te dio Google. Solo se hace una vez en cada teléfono.</p>
+    <label for="enlace">Enlace</label>
+    <input type="url" id="enlace" placeholder="https://script.google.com/…/exec" autocomplete="off" required>
+    <p id="error-conexion" role="alert"></p>
+    <button class="principal" id="conectar">Conectar</button>
+    <button type="button" class="secundario" id="cerrar">Cancelar</button>
+  </form>
+</dialog>
+
+<nav aria-label="Secciones"><div>
+  <button type="button" data-vista="registrar" aria-current="page">Registrar</button>
+  <button type="button" data-vista="pagos">Pagos</button>
+</div></nav>
+
+<script>
+/* ============================================================
+   TARIFAS: esto es lo único que hay que editar si cambia un pago.
+   "desde" = a partir de cuántas personas aplica ese pago.
+   "extra" = después de cierto número, cuánto se suma por persona.
+   ============================================================ */
+const TARIFAS = {
+  "The Body Glow": { tramos: [{ desde: 1, pago: 250 }, { desde: 9, pago: 300 }] },
+  "Inner":         { tramos: [{ desde: 1, pago: 250 }, { desde: 11, pago: 300 }] },
+  "Flow":          { tramos: [{ desde: 1, pago: 250 }, { desde: 11, pago: 350 }, { desde: 16, pago: 450 }, { desde: 24, pago: 550 }] },
+  "Red Method":    { tramos: [{ desde: 1, pago: 200 }, { desde: 5, pago: 270 }, { desde: 14, pago: 290 }], extra: { despuesDe: 14, porPersona: 20 } }
+};
+
+function calcularPago(estudio, personas) {
+  const tarifa = TARIFAS[estudio];
+  if (!tarifa || !Number.isInteger(personas) || personas < 1 || personas > 999) return null;
+  let pago = 0;
+  for (const t of tarifa.tramos) if (personas >= t.desde) pago = t.pago;
+  if (tarifa.extra) pago += Math.max(0, personas - tarifa.extra.despuesDe) * tarifa.extra.porPersona;
+  return pago;
+}
+
+/* ---------- Guardado ----------
+   Cada cambio se guarda primero en el teléfono y luego se manda a Google Sheets.
+   Si no hay internet queda pendiente y se envía solo cuando vuelve la conexión. */
+const CLAVE = "mis-clases-v1", CLAVE_PENDIENTES = "mis-clases-pendientes", CLAVE_ENLACE = "mis-clases-enlace";
+const leerLista = clave => JSON.parse(localStorage.getItem(clave) || "[]");
+const leer = () => leerLista(CLAVE);
+const enlaceGuardado = () => localStorage.getItem(CLAVE_ENLACE) || "";
+
+function aplicar(clases, cambio) {
+  const id = cambio.tipo === "agregar" ? cambio.clase.id : cambio.id;
+  const resto = clases.filter(c => c.id !== id);
+  return cambio.tipo === "agregar" ? [...resto, cambio.clase] : resto;
+}
+function registrarCambio(cambio) {
+  try {
+    if (enlaceGuardado()) localStorage.setItem(CLAVE_PENDIENTES, JSON.stringify([...leerLista(CLAVE_PENDIENTES), cambio]));
+    localStorage.setItem(CLAVE, JSON.stringify(aplicar(leer(), cambio)));
+  } catch (e) {
+    alert("No se pudo guardar. Revisa que no estés en modo privado y que haya espacio en el teléfono.");
+    return false;
+  }
+  sincronizar();
+  return true;
+}
+
+async function enviar(enlace, cambios) {
+  const corte = new AbortController(), reloj = setTimeout(() => corte.abort(), 40000);
+  try {
+    const r = await fetch(enlace, { method: "POST", body: JSON.stringify({ cambios }), signal: corte.signal });
+    const datos = await r.json();
+    if (!datos.ok || !Array.isArray(datos.clases)) throw new Error(datos.error || "Respuesta no válida");
+    return datos.clases;
+  } finally { clearTimeout(reloj); }
+}
+/* La hoja manda: se toma su lista y encima se aplican los cambios que aún no se han enviado */
+function recibir(clases, enviados) {
+  const faltan = leerLista(CLAVE_PENDIENTES).slice(enviados);
+  localStorage.setItem(CLAVE, JSON.stringify(faltan.reduce(aplicar, clases)));
+  localStorage.setItem(CLAVE_PENDIENTES, JSON.stringify(faltan));
+  if (!$("vista-pagos").hidden) pintarPagos();
+}
+
+let sincronizando = false, fallo = false;
+async function sincronizar() {
+  if (!enlaceGuardado() || sincronizando) { pintarEstado(); return; }
+  sincronizando = true; fallo = false; pintarEstado();
+  try {
+    do {
+      const cambios = leerLista(CLAVE_PENDIENTES);
+      recibir(await enviar(enlaceGuardado(), cambios), cambios.length);
+    } while (leerLista(CLAVE_PENDIENTES).length);
+  } catch (e) { fallo = true; console.warn("Sincronización:", e); }
+  sincronizando = false; pintarEstado();
+}
+function pintarEstado() {
+  const n = leerLista(CLAVE_PENDIENTES).length, conectado = !!enlaceGuardado();
+  const problema = !conectado || (fallo && !sincronizando);
+  $("conexion").hidden = !problema;
+  $("estado").hidden = problema || !$("vista-pagos").hidden;
+  $("estado").textContent = sincronizando ? "Guardando…" : "En Sheets";
+  $("boton-conexion").textContent = conectado ? "Reintentar" : "Conectar Sheets";
+  $("mensaje-conexion").textContent = !conectado ? "Se guarda solo en este teléfono"
+    : n ? `Sin conexión. Cambios por enviar: ${n}` : "No se pudo actualizar desde Google Sheets";
+}
+
+/* ---------- Utilidades ---------- */
+const $ = id => document.getElementById(id);
+const dinero = n => "$" + n.toLocaleString("es-MX");
+const dos = n => String(n).padStart(2, "0");
+function hoy() { const d = new Date(); return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`; }
+const MESES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const nombreMes = m => `${MESES[+m.slice(5) - 1]} ${m.slice(0, 4)}`;
+const fechaCorta = f => f.split("-").reverse().join("/");
+const sumar = clases => clases.reduce((s, c) => s + c.pago, 0);
+function crear(etiqueta, texto, clase) {
+  const e = document.createElement(etiqueta);
+  if (texto !== undefined) e.textContent = texto;
+  if (clase) e.className = clase;
+  return e;
+}
+/* Clases de un mes, divididas por estudio y en orden de fecha */
+function porEstudio(mes) {
+  const delMes = leer().filter(c => c.fecha.startsWith(mes)).sort((a, b) => a.fecha.localeCompare(b.fecha));
+  const nombres = [...new Set([...Object.keys(TARIFAS), ...delMes.map(c => c.estudio)])];
+  return nombres.map(estudio => ({ estudio, clases: delMes.filter(c => c.estudio === estudio) })).filter(g => g.clases.length);
+}
+
+/* ---------- Pestaña Registrar ---------- */
+for (const nombre of Object.keys(TARIFAS)) {
+  const label = crear("label"), radio = crear("input");
+  radio.type = "radio"; radio.name = "estudio"; radio.value = nombre; radio.required = true;
+  label.append(radio, crear("span", nombre));
+  $("estudios").append(label);
+}
+
+/* Tira con los últimos siete días; "Otra fecha" abre el calendario del teléfono */
+const DIAS = ["Do","Lu","Ma","Mi","Ju","Vi","Sá"];
+const aFecha = f => new Date(f + "T12:00:00");
+const aTexto = d => `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
+const fechaLarga = f => { const t = aFecha(f).toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" }).replace(",", ""); return t[0].toUpperCase() + t.slice(1); };
+let diaActual = hoy();
+$("fecha").value = diaActual;
+function pintarDias() {
+  const elegida = $("fecha").value, botones = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = aFecha(diaActual); d.setDate(d.getDate() - i);
+    const f = aTexto(d), b = crear("button", DIAS[d.getDay()]);
+    b.type = "button"; b.dataset.fecha = f;
+    b.setAttribute("aria-label", fechaLarga(f)); b.setAttribute("aria-pressed", f === elegida);
+    b.append(crear("span", d.getDate())); botones.push(b);
+  }
+  $("dias").replaceChildren(...botones);
+  const fuera = elegida && !botones.some(b => b.dataset.fecha === elegida);
+  $("otra").classList.toggle("activa", !!fuera);
+  $("texto-otra").textContent = fuera ? fechaCorta(elegida) : "Otra fecha";
+  $("hoy").textContent = fechaLarga(diaActual);
+}
+$("dias").onclick = ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  const f = b.dataset.fecha; $("fecha").value = f; actualizarPago();
+  $("dias").querySelector(`[data-fecha="${f}"]`).focus({ preventScroll: true });
+};
+$("fecha").onclick = () => { try { $("fecha").showPicker(); } catch (e) { /* el teléfono lo abre solo */ } };
+/* Si la página se quedó abierta de un día para otro */
+function revisarDia() {
+  if (diaActual === hoy()) return;
+  if ($("fecha").value === diaActual) $("fecha").value = hoy();
+  diaActual = hoy(); actualizarPago();
+}
+
+let relojAviso;
+function avisar(texto) {
+  clearTimeout(relojAviso); $("aviso").textContent = texto;
+  relojAviso = setTimeout(() => { $("aviso").textContent = ""; }, 3500);
+}
+
+function datosFormulario() {
+  const elegido = document.querySelector("input[name=estudio]:checked");
+  const estudio = elegido ? elegido.value : "", personas = Number($("personas").value);
+  return { fecha: $("fecha").value, estudio, personas, pago: calcularPago(estudio, personas) };
+}
+function actualizarPago() {
+  const d = datosFormulario();
+  $("pago").textContent = dinero(d.pago || 0);
+  $("detalle").textContent = d.pago === null ? "Elige estudio y personas" : `${d.estudio}, ${d.personas} ${d.personas === 1 ? "persona" : "personas"}`;
+  pintarDias();
+  $("guardar").disabled = !d.fecha || d.pago === null;
+}
+$("vista-registrar").addEventListener("input", actualizarPago);
+function cambiarPersonas(n) {
+  $("personas").value = Math.min(999, Math.max(1, (parseInt($("personas").value, 10) || 0) + n));
+  actualizarPago();
+}
+$("menos").onclick = () => cambiarPersonas(-1);
+$("mas").onclick = () => cambiarPersonas(1);
+actualizarPago();
+
+$("vista-registrar").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const d = datosFormulario();
+  if (!d.fecha || d.pago === null) return;
+  if (!registrarCambio({ tipo: "agregar", clase: { id: "c" + Date.now() + "-" + Math.random().toString(36).slice(2), ...d } })) return;
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  mesElegido = d.fecha.slice(0, 7);
+  $("personas").value = "";
+  actualizarPago();
+  avisar(`Clase guardada: ${d.estudio}, ${dinero(d.pago)}`);
+});
+
+/* ---------- Pestaña Pagos ---------- */
+let mesElegido = hoy().slice(0, 7);
+const cerrados = new Set();   // estudios que la persona cerró
+$("mes").onchange = () => { mesElegido = $("mes").value; pintarPagos(); };
+
+function pintarPagos() {
+  const meses = [...new Set([hoy().slice(0, 7), mesElegido, ...leer().map(c => c.fecha.slice(0, 7))])].sort().reverse();
+  $("mes").replaceChildren(...meses.map(m => { const o = crear("option", nombreMes(m)); o.value = m; return o; }));
+  $("mes").value = mesElegido;
+
+  const grupos = porEstudio(mesElegido), zona = $("tablas");
+  const cuantas = grupos.reduce((s, g) => s + g.clases.length, 0);
+  $("cuantas").textContent = `Total del mes, ${cuantas} ${cuantas === 1 ? "clase" : "clases"}`;
+  $("total-mes").textContent = dinero(grupos.reduce((s, g) => s + sumar(g.clases), 0));
+  $("excel").hidden = !cuantas;
+  zona.replaceChildren();
+  if (!cuantas) { zona.append(crear("p", "No hay clases registradas en este mes.", "vacio")); return; }
+
+  for (const g of grupos) {
+    const bloque = crear("details"), encabezado = crear("summary"), tabla = crear("table");
+    bloque.open = !cerrados.has(g.estudio);
+    bloque.ontoggle = () => { bloque.open ? cerrados.delete(g.estudio) : cerrados.add(g.estudio); };
+    encabezado.append(crear("h2", g.estudio), crear("span", dinero(sumar(g.clases))));
+    const cabeza = tabla.createTHead().insertRow();
+    for (const t of ["Fecha", "Personas", "Pago"]) { const th = crear("th", t); th.scope = "col"; cabeza.append(th); }
+    cabeza.append(crear("td", "", "col-borrar"));
+    const cuerpo = tabla.createTBody();
+    for (const c of g.clases) {
+      const fila = cuerpo.insertRow(), celda = crear("td", undefined, "col-borrar"), x = crear("button", "×");
+      x.type = "button"; x.setAttribute("aria-label", `Borrar clase del ${fechaCorta(c.fecha)}`);
+      x.onclick = () => {
+        if (confirm(`¿Borrar la clase de ${c.estudio} del ${fechaCorta(c.fecha)} (${c.personas} personas)?`)
+            && registrarCambio({ tipo: "borrar", id: c.id })) pintarPagos();
+      };
+      celda.append(x);
+      fila.append(crear("td", fechaCorta(c.fecha)), crear("td", c.personas), crear("td", dinero(c.pago)), celda);
+    }
+    bloque.append(encabezado, tabla);
+    zona.append(bloque);
+  }
+}
+$("excel").onclick = () => descargarExcel(mesElegido);
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(o => o.removeAttribute("aria-current"));
+  b.setAttribute("aria-current", "page");
+  const pagos = b.dataset.vista === "pagos";
+  $("vista-registrar").hidden = pagos; $("vista-pagos").hidden = !pagos;
+  $("titulo").textContent = pagos ? "Pagos" : "Registrar clase";
+  $("hoy").hidden = pagos; $("selector").hidden = !pagos;
+  pintarEstado();
+  if (pagos) pintarPagos();
+  scrollTo(0, 0);
+});
+
+/* ---------- Conexión con Google Sheets ---------- */
+$("boton-conexion").onclick = () => {
+  if (enlaceGuardado()) { sincronizar(); return; }
+  $("error-conexion").textContent = ""; $("dialogo").showModal();
+};
+$("cerrar").onclick = () => $("dialogo").close();
+$("form-conexion").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const enlace = $("enlace").value.trim(), error = $("error-conexion"), boton = $("conectar");
+  if (!/^https:\/\/script\.google\.com\/\S+\/exec$/.test(enlace)) {
+    error.textContent = "El enlace debe empezar con https://script.google.com y terminar en /exec.";
+    return;
+  }
+  error.textContent = ""; boton.disabled = true; boton.textContent = "Conectando…";
+  try {
+    // Lo que ya estaba guardado en el teléfono también se sube a la hoja
+    const clases = await enviar(enlace, leer().map(clase => ({ tipo: "agregar", clase })));
+    localStorage.setItem(CLAVE_ENLACE, enlace);
+    recibir(clases, 0);
+    $("dialogo").close();
+  } catch (e) {
+    error.textContent = "No se pudo conectar. Revisa tu internet y que en la implementación el acceso sea para cualquier persona.";
+  }
+  boton.disabled = false; boton.textContent = "Conectar"; pintarEstado();
+});
+addEventListener("online", sincronizar);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { revisarDia(); sincronizar(); } });
+sincronizar();
+
+/* ---------- Excel (.xlsx) ----------
+   Un .xlsx es un ZIP con archivos XML; aquí se arma sin librerías externas. */
+function crearExcel(mes) {
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const filas = []; let n = 0;
+  const texto = (col, t, s = 0) => `<c r="${col}${n}" s="${s}" t="inlineStr"><is><t>${esc(t)}</t></is></c>`;
+  const numero = (col, v, s) => `<c r="${col}${n}" s="${s}"><v>${v}</v></c>`;
+  const formula = (col, f, v, s) => `<c r="${col}${n}" s="${s}"><f>${f}</f><v>${v}</v></c>`;
+  const fila = hacer => { n++; filas.push(`<row r="${n}">${hacer()}</row>`); };
+  const serial = f => { const [a, m, d] = f.split("-").map(Number); return Date.UTC(a, m - 1, d) / 86400000 + 25569; };
+
+  const grupos = porEstudio(mes), totales = [];
+  fila(() => texto("A", `Pagos ${nombreMes(mes)}`, 1));
+  for (const g of grupos) {
+    n++;
+    fila(() => texto("A", g.estudio, 1));
+    fila(() => texto("A", "Fecha", 2) + texto("B", "Número de personas", 2) + texto("C", "Pago", 2));
+    const inicio = n + 1;
+    for (const c of g.clases) fila(() => numero("A", serial(c.fecha), 3) + numero("B", c.personas, 0) + numero("C", c.pago, 4));
+    const fin = n;
+    fila(() => texto("A", "Total", 5) + `<c r="B${n}" s="5"/>` + formula("C", `SUM(C${inicio}:C${fin})`, sumar(g.clases), 6));
+    totales.push("C" + n);
+  }
+  n++;
+  fila(() => texto("A", "Total del mes", 5) + `<c r="B${n}" s="5"/>` + formula("C", totales.join("+"), grupos.reduce((s, g) => s + sumar(g.clases), 0), 6));
+
+  const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const M = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+  const R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  const P = "http://schemas.openxmlformats.org/package/2006/relationships";
+  const T = "application/vnd.openxmlformats-officedocument.spreadsheetml.";
+  return zip({
+    "[Content_Types].xml": `${X}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${T}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${T}worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${T}styles+xml"/></Types>`,
+    "_rels/.rels": `${X}<Relationships xmlns="${P}"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    "xl/workbook.xml": `${X}<workbook xmlns="${M}" xmlns:r="${R}"><sheets><sheet name="${nombreMes(mes)}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    "xl/_rels/workbook.xml.rels": `${X}<Relationships xmlns="${P}"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/styles" Target="styles.xml"/></Relationships>`,
+    "xl/styles.xml": `${X}<styleSheet xmlns="${M}"><numFmts count="2"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="&quot;$&quot;#,##0"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF1E3D9"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top style="thin"><color rgb="FF4C2121"/></top><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="left"/></xf><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/><xf numFmtId="165" fontId="2" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/></cellXfs></styleSheet>`,
+    "xl/worksheets/sheet1.xml": `${X}<worksheet xmlns="${M}"><cols><col min="1" max="1" width="24" customWidth="1"/><col min="2" max="2" width="21" customWidth="1"/><col min="3" max="3" width="14" customWidth="1"/></cols><sheetData>${filas.join("")}</sheetData></worksheet>`
+  });
+}
+
+function crc32(bytes) {
+  let c = ~0;
+  for (const b of bytes) { c ^= b; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xEDB88320 & -(c & 1)); }
+  return ~c >>> 0;
+}
+function zip(archivos) {
+  const enc = new TextEncoder(), partes = [], indice = []; let pos = 0;
+  const cab = campos => {   // [bytes, valor] en little-endian
+    const v = new DataView(new ArrayBuffer(campos.reduce((s, [t]) => s + t, 0))); let i = 0;
+    for (const [t, x] of campos) { t === 4 ? v.setUint32(i, x, true) : v.setUint16(i, x, true); i += t; }
+    return new Uint8Array(v.buffer);
+  };
+  for (const [nombre, contenido] of Object.entries(archivos)) {
+    const nom = enc.encode(nombre), datos = enc.encode(contenido);
+    const comun = [[2, 20], [2, 0], [2, 0], [2, 0], [2, 33], [4, crc32(datos)], [4, datos.length], [4, datos.length], [2, nom.length], [2, 0]];
+    const local = cab([[4, 0x04034b50], ...comun]);
+    partes.push(local, nom, datos);
+    indice.push(cab([[4, 0x02014b50], [2, 20], ...comun, [2, 0], [2, 0], [2, 0], [4, 0], [4, pos]]), nom);
+    pos += local.length + nom.length + datos.length;
+  }
+  const tam = indice.reduce((s, b) => s + b.length, 0), cuantos = Object.keys(archivos).length;
+  const fin = cab([[4, 0x06054b50], [2, 0], [2, 0], [2, cuantos], [2, cuantos], [4, tam], [4, pos], [2, 0]]);
+  return new Blob([...partes, ...indice, fin], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+
+async function descargarExcel(mes) {
+  const nombre = `pagos-${mes}.xlsx`, blob = crearExcel(mes);
+  const archivo = new File([blob], nombre, { type: blob.type });
+  // En el teléfono abre el menú de compartir (Guardar en Archivos, WhatsApp, correo...)
+  if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [archivo] })) {
+    try { await navigator.share({ files: [archivo] }); return; }
+    catch (e) { if (e.name === "AbortError") return; }
+  }
+  const a = crear("a"); a.href = URL.createObjectURL(blob); a.download = nombre;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+</script>
+</body>
+</html>
