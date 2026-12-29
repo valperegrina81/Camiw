@@ -183,10 +183,10 @@
    "extra" = después de cierto número, cuánto se suma por persona.
    ============================================================ */
 const TARIFAS = {
-  "The Body Glow": { tramos: [{ desde: 1, pago: 250 }, { desde: 9, pago: 300 }] },
+  "The Body Glow": { tramos: [{ desde: 1, pago: 200 }, { desde: 9, pago: 250 }, { desde: 13, pago: 300 }] },
   "Inner":         { tramos: [{ desde: 1, pago: 250 }, { desde: 11, pago: 300 }] },
   "Flow":          { tramos: [{ desde: 1, pago: 250 }, { desde: 11, pago: 350 }, { desde: 16, pago: 450 }, { desde: 24, pago: 550 }] },
-  "Red Method":    { tramos: [{ desde: 1, pago: 200 }, { desde: 5, pago: 270 }, { desde: 14, pago: 290 }], extra: { despuesDe: 14, porPersona: 20 } }
+  "Red Method":    { tramos: [{ desde: 1, pago: 200 }, { desde: 5, pago: 270 }], extra: { despuesDe: 8, porPersona: 20 } }
 };
 
 function calcularPago(estudio, personas) {
